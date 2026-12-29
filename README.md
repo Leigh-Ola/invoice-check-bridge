@@ -30,3 +30,11 @@ The optional local server-side script once.ts only accepts the generated balance
 ## Hosting and limits
 
 netlify.toml builds and tests the app, publishes public/ and bundles the replay endpoint. Check free capacity and obtain publication approval before deploying. No live credential is needed. The three PDFs have two lines each, no tax, discount or currency conversion. A consistent but incorrectly extracted invoice can pass. Next steps include grounding each field in a page region, testing synthetic scans and measuring false matches against human labels.
+
+## Integration status and offline reproduction
+
+The first live request for IC-001 reached Bridge. The adapter returned model-error and did not accept the invoice. Only the status was retained, so the exact response shape and cause remain unknown. The arithmetic check produces review for discrepancies.
+
+Following the [Bridge integration guide](https://bridge.wekoya.tech/skills/bridge/SKILL.md), the revision requests JSON object mode and accepts either plain JSON or one complete JSON code block. The strict schema still applies. Errors distinguish malformed envelopes, refusal, incomplete generation, empty content, JSON syntax and schema failure without logging the response. A schema-valid amount may still be wrong. Compare all extracted fields against the fixture before concluding that extraction works.
+
+The revised adapter has only been tested offline. For the [hosted replay](https://regal-vacherin-0dad9c.netlify.app/), run node static.ts after the build and tests in a clean checkout. It decodes synthetic completions, verifies the three expected results and writes a new static-replay directory. Publish only its contents for manual Netlify hosting. Visitors cannot initiate model requests.

@@ -3,3 +3,4 @@ node_modules/
 .netlify/
 .live-attempt*
 .DS_Store
+static-replay/
