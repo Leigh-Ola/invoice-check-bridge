@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Invoice Check · Review desk</title>
+<style>
+*{box-sizing:border-box} body{margin:0;background:#f5f4ee;color:#123739;font:17px/1.55 system-ui}
+main{max-width:940px;margin:auto;padding:6vh 5vw}header,section{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header{border-bottom:1px solid #a0b4aa;padding-bottom:20px;font-weight:700}small{letter-spacing:.1em;font-size:12px}
+h1{font:normal clamp(42px,7vw,72px)/1.05 Georgia;margin:42px 0 12px;letter-spacing:-.04em}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin:30px 0 18px}
+button{background:transparent;color:inherit;border:1px solid #637f75;padding:12px 18px;border-radius:30px;font:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#123739;color:white}article{background:white;border:1px solid #d4dad1;border-radius:14px;padding:clamp(18px,4vw,36px)}
+strong{background:#d7f5de;padding:6px 14px;border-radius:6px}strong.warn{background:#ffe4b0}a{color:#155f55}
+dl{display:grid;grid-template-columns:auto auto;gap:14px}dd{text-align:right;margin:0;font-variant-numeric:tabular-nums}footer{margin-top:26px;font-size:14px}
+</style>
+<main><header><span>▤ &nbsp; Invoice Check</span><small>OFFLINE FIXTURES · NGN</small></header>
+<h1>Review an invoice</h1>
+<p>Compare the printed total with the line items. Each sample uses synthetic data and a simulated extraction. No AI calls or payments.</p>
+<nav aria-label="Sample invoices"><button value="balanced">01 · Balanced</button><button value="undated">02 · Missing date</button><button value="difference">03 · Total mismatch</button></nav>
+<article aria-live="polite" aria-atomic="true">Loading sample…</article>
+<footer>Agent-assisted Bridge integration demo · All decisions stay with the reviewer.</footer></main>
+<script type="module">
+const card=document.querySelector('article'), buttons=document.querySelectorAll('button')
+const money=n=>n===null?'Missing':new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN'}).format(n/100)
+let sequence=0
+async function select(button){
+ const ticket=++sequence
+ buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===button)))
+ card.textContent='Checking…'
+ try{
+  const response=await fetch('/.netlify/functions/check?id='+button.value)
+  if(!response.ok)throw Error()
+  const {data,sum,flags,status}=await response.json()
+  if(ticket!==sequence)return
+  card.innerHTML='<section><b></b><strong></strong></section><dl></dl><p></p><a target="_blank" rel="noopener">Open sample PDF ↗</a>'
+  card.querySelector('b').textContent=data.invoice
+  const badge=card.querySelector('strong')
+  badge.textContent=status==='matched'?'Checks passed':'Review needed'
+  badge.classList.toggle('warn',status!=='matched')
+  for(const [key,value] of [['Due date',data.due??'Missing'],['Paper stock',money(data.lines[0])],['Delivery',money(data.lines[1])],['Calculated total',money(sum)],['Printed total',money(data.total)],['Difference',money(Math.abs(data.total-sum))]]){
+   const dt=document.createElement('dt'),dd=document.createElement('dd')
+   dt.textContent=key;dd.textContent=value;card.querySelector('dl').append(dt,dd)
+  }
+  card.querySelector('p').textContent=flags.length?flags.join('. ')+'. Confirm with the supplier.':'The date is present and both totals agree.'
+  card.querySelector('a').href=button.value+'.pdf'
+ }catch{if(ticket===sequence)card.textContent='Could not load this sample. Select it again to retry.'}
+}
+buttons.forEach(b=>b.onclick=()=>select(b));select(buttons[0])
+</script></html>
