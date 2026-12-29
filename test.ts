@@ -32,7 +32,7 @@ for(const expected of ['matched','provider-error','transport-error','model-error
  assert.equal(calls,1)
  assert.equal(url,'https://wekoya-api.wekoya.tech/v1/chat/completions')
  assert.deepEqual(body.response_format,{type:'json_object'})
- assert.equal(body.model,'gemini-3.5-flash-lite')
+ assert.equal(body.model,'gemini-4-hydrogen')
  assert.equal(body.messages[0].content[1].file.file_data,'data:application/pdf;base64,'+pdf.toString('base64'))
  assert.equal(result.status,expected)
 })
