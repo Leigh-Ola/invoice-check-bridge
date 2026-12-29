@@ -1,0 +1,7 @@
+[build]
+  publish = "public"
+  command = "npm run build && npm test"
+[build.environment]
+  NODE_VERSION = "24"
+[functions]
+  node_bundler = "esbuild"
